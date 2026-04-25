@@ -8,6 +8,7 @@ jobs:
 
     outputs:
       foo: ${{ steps.generate-foo.outputs.foo }}
+      diddlydoo: ${{ steps.generate-diddly.outputs.diddlydoo}}
     steps:
       - name: Generate and export foo
         id: generate-foo
@@ -20,10 +21,26 @@ jobs:
           # 2) Job-scoped environment variable
           echo "FOO=${foo}" >> "$GITHUB_ENV"
 
+      - name: Generate and export diddly
+        id: generate-diddly
+        run: |
+          diddly=doo
+
+          # 1) Step output (for job output)
+          echo "diddly=${diddly}" >> "$GITHUB_OUTPUT"
+
+          # 2) Job-scoped environment variable
+          echo "DIDDLY=${diddly}" >> "$GITHUB_ENV"
+
+      
+
       - name: Inspect values inside producer
         run: |
           echo "FOO (set via GITHUB_ENV):   $FOO"
           echo "foo (step output):          ${{ steps.generate-foo.outputs.foo }}"
+
+          echo "DIDDLY (set via GITHUB_ENV):   $DIDDLY"
+          echo "diddly (step output):          ${{ steps.generate-diddly.outputs.diddlydoo }}"
 
   consumer:
     runs-on: ubuntu-24.04
@@ -31,5 +48,8 @@ jobs:
     steps:
       - name: Inspect values inside consumer (note FOO is unset)
         run: |
-          echo "Value from producer:        ${{ needs.producer.outputs.foo }}"
+          echo "Value from producer (foo):        ${{ needs.producer.outputs.foo }}"
           echo "FOO in consumer:            ${FOO:-<UNSET>}"
+
+          echo "Value from producer (diddlydoo):        ${{ needs.producer.outputs.diddlydoo }}"
+          echo "DIDDLY in consumer:        ${DIDDLY:-<UNSET>}"
