@@ -8,7 +8,7 @@ jobs:
 
     outputs:
       foo: ${{ steps.generate-foo.outputs.foo }}
-      diddlydoo: ${{ steps.generate-diddly.outputs.diddlydoo}}
+      diddly: ${{ steps.generate-diddly.outputs.diddly }}
     steps:
       - name: Generate and export foo
         id: generate-foo
@@ -40,7 +40,7 @@ jobs:
           echo "foo (step output):          ${{ steps.generate-foo.outputs.foo }}"
 
           echo "DIDDLY (set via GITHUB_ENV):   $DIDDLY"
-          echo "diddly (step output):          ${{ steps.generate-diddly.outputs.diddlydoo }}"
+          echo "diddly (step output):          ${{ steps.generate-diddly.outputs.diddly }}"
 
   consumer:
     runs-on: ubuntu-24.04
@@ -51,5 +51,5 @@ jobs:
           echo "Value from producer (foo):        ${{ needs.producer.outputs.foo }}"
           echo "FOO in consumer:            ${FOO:-<UNSET>}"
 
-          echo "Value from producer (diddlydoo):        ${{ needs.producer.outputs.diddlydoo }}"
+          echo "Value from producer (diddly):        ${{ needs.producer.outputs.diddly }}"
           echo "DIDDLY in consumer:        ${DIDDLY:-<UNSET>}"
